@@ -11,6 +11,7 @@ import 'package:edu_flow/features/courses/data/repositories/courses_repository.d
 import 'package:edu_flow/features/courses/presentation/controllers/courses_controller.dart';
 import 'package:edu_flow/features/downloads/presentation/controllers/download_controller.dart';
 import 'package:edu_flow/features/home/presentation/controllers/home_controller.dart';
+import 'package:edu_flow/features/payments/data/repositories/payments_repository.dart';
 import 'package:edu_flow/features/player/data/repositories/player_repository.dart';
 import 'package:edu_flow/features/profile/data/repositories/profile_repository.dart';
 import 'package:edu_flow/features/profile/presentation/controllers/profile_controller.dart';
@@ -122,6 +123,11 @@ class InitialBinding extends Bindings {
         playerRepository: playerRepo,
         learningDao: learningDao,
       ),
+      permanent: true,
+    );
+
+    Get.put<PaymentsRepository>(
+      PaymentsRepository(apiClient: apiClient),
       permanent: true,
     );
   }

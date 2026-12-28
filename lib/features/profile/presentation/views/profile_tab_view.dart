@@ -206,6 +206,14 @@ class _ProfileTabViewState extends State<ProfileTabView> {
             child: Column(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.receipt_long_rounded),
+                  title: const Text('My Orders & Purchases'),
+                  subtitle: const Text('View receipts or verify pending payments'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Get.toNamed(AppRoutes.orders),
+                ),
+                const Divider(),
+                ListTile(
                   leading: const Icon(Icons.devices_rounded),
                   title: const Text('Active Devices & Sessions'),
                   subtitle: const Text('View or sign out logged-in devices'),
