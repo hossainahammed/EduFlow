@@ -11,6 +11,7 @@ import 'package:edu_flow/features/payments/presentation/views/checkout_view.dart
 import 'package:edu_flow/features/payments/presentation/views/orders_view.dart';
 import 'package:edu_flow/features/player/presentation/views/lesson_player_view.dart';
 import 'package:edu_flow/features/profile/presentation/views/sessions_view.dart';
+import 'package:edu_flow/features/quizzes/presentation/views/quiz_runner_view.dart';
 
 class AppPages {
   AppPages._();
@@ -51,6 +52,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.orders,
       page: () => const OrdersView(),
+    ),
+    GetPage(
+      name: AppRoutes.quizRunner,
+      page: () => const QuizRunnerView(),
     ),
     GetPage(
       name: AppRoutes.sessions,

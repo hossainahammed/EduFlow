@@ -6,6 +6,7 @@ import 'package:edu_flow/core/widgets/offline_banner.dart';
 import 'package:edu_flow/features/courses/data/models/course_model.dart';
 import 'package:edu_flow/features/courses/data/repositories/courses_repository.dart';
 import 'package:edu_flow/features/courses/presentation/controllers/course_detail_controller.dart';
+import 'package:edu_flow/features/quizzes/data/repositories/quiz_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -28,6 +29,7 @@ class _CourseDetailViewState extends State<CourseDetailView> {
       CourseDetailController(
         courseId: _courseId,
         repository: Get.find<CoursesRepository>(),
+        quizRepository: Get.find<QuizRepository>(),
         syncService: Get.find<SyncService>(),
       ),
       tag: _courseId,
@@ -259,6 +261,71 @@ class _CourseDetailViewState extends State<CourseDetailView> {
                         ),
                       );
                     }),
+                    if (_controller.quizzes.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        'Exams & Quizzes (${_controller.quizzes.length})',
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      ..._controller.quizzes.map(
+                        (quiz) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Card(
+                            child: ListTile(
+                              onTap: () {
+                                if (!course.isEnrolled) {
+                                  Get.snackbar(
+                                    'Enroll required',
+                                    'Enroll in this course to attempt exams.',
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                  return;
+                                }
+                                Get.toNamed(
+                                  AppRoutes.quizRunner,
+                                  arguments: quiz,
+                                )?.then((_) => _controller.loadAll(silent: true));
+                              },
+                              leading: Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: quiz.passed
+                                      ? AppColors.successSoft
+                                      : AppColors.warningSoft,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  quiz.passed
+                                      ? Icons.verified_rounded
+                                      : Icons.quiz_outlined,
+                                  color: quiz.passed
+                                      ? AppColors.success
+                                      : AppColors.warning,
+                                ),
+                              ),
+                              title: Text(
+                                quiz.title,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${quiz.questionCount} Qs • Pass ${quiz.passPercent}%'
+                                '${quiz.bestPercent != null ? ' • Best: ${quiz.bestPercent}%' : ''}',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               );

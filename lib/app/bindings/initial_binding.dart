@@ -15,6 +15,7 @@ import 'package:edu_flow/features/payments/data/repositories/payments_repository
 import 'package:edu_flow/features/player/data/repositories/player_repository.dart';
 import 'package:edu_flow/features/profile/data/repositories/profile_repository.dart';
 import 'package:edu_flow/features/profile/presentation/controllers/profile_controller.dart';
+import 'package:edu_flow/features/quizzes/data/repositories/quiz_repository.dart';
 import 'package:get/get.dart';
 
 class InitialBinding extends Bindings {
@@ -128,6 +129,11 @@ class InitialBinding extends Bindings {
 
     Get.put<PaymentsRepository>(
       PaymentsRepository(apiClient: apiClient),
+      permanent: true,
+    );
+
+    Get.put<QuizRepository>(
+      QuizRepository(apiClient: apiClient, appDatabase: database),
       permanent: true,
     );
   }
