@@ -185,6 +185,8 @@ class _LessonPlayerViewState extends State<LessonPlayerView> {
                             color: AppColors.textSecondary,
                           ),
                         ),
+                        const SizedBox(height: 16),
+                        _buildProgressCard(activeLesson),
                         if (activeLesson.isArticle) ...[
                           const SizedBox(height: 18),
                           const Divider(),
@@ -387,5 +389,106 @@ class _LessonPlayerViewState extends State<LessonPlayerView> {
         ),
       ),
     );
+  }
+
+  Widget _buildProgressCard(LessonModel activeLesson) {
+    return Obx(() {
+      final completed = _controller.isCompleted.value;
+      final savedSec = _controller.savedPositionSeconds.value;
+      final syncLabel = _controller.progressSyncLabel.value;
+      final isQueued = syncLabel.toLowerCase().contains('offline');
+
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    completed
+                        ? Icons.check_circle_rounded
+                        : Icons.bookmark_added_outlined,
+                    size: 18,
+                    color: completed ? AppColors.success : AppColors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      completed
+                          ? 'Lesson Completed'
+                          : (activeLesson.isArticle
+                                ? 'Reading Progress'
+                                : 'Saved at ${_fmt(Duration(seconds: savedSec))}'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isQueued
+                          ? AppColors.warningSoft
+                          : AppColors.successSoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      syncLabel,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: isQueued ? AppColors.warning : AppColors.success,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (!activeLesson.isArticle) ...[
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _controller.isSavingProgress.value
+                            ? null
+                            : () => _controller.persistProgress(force: true),
+                        icon: const Icon(Icons.save_outlined, size: 17),
+                        label: const Text('Save Spot'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: completed
+                          ? ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.success,
+                            )
+                          : null,
+                      onPressed: _controller.isSavingProgress.value || completed
+                          ? null
+                          : _controller.markLessonComplete,
+                      icon: Icon(
+                        completed
+                            ? Icons.check_rounded
+                            : Icons.task_alt_rounded,
+                        size: 18,
+                      ),
+                      label: Text(completed ? 'Completed' : 'Mark Complete'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 }

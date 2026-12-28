@@ -1,15 +1,17 @@
 import 'dart:async';
 
 import 'package:chewie/chewie.dart';
+import 'package:edu_flow/core/constants/app_constants.dart';
 import 'package:edu_flow/core/errors/api_exception.dart';
 import 'package:edu_flow/features/courses/data/models/course_model.dart';
 import 'package:edu_flow/features/player/data/models/playback_model.dart';
 import 'package:edu_flow/features/player/data/repositories/player_repository.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 
-class LessonPlayerController extends GetxController {
+class LessonPlayerController extends GetxController with WidgetsBindingObserver {
   final LessonModel initialLesson;
   final CourseModel course;
   final PlayerRepository _repository;
@@ -25,6 +27,12 @@ class LessonPlayerController extends GetxController {
   final RxBool isLoading = true.obs;
   final RxBool isRecoveringUrl = false.obs;
   final Rxn<ApiException> error = Rxn<ApiException>();
+
+  // Progress tracking state
+  final RxBool isCompleted = false.obs;
+  final RxBool isSavingProgress = false.obs;
+  final RxInt savedPositionSeconds = 0.obs;
+  final RxString progressSyncLabel = 'Not saved yet'.obs;
 
   // Video player
   VideoPlayerController? videoController;
@@ -43,15 +51,29 @@ class LessonPlayerController extends GetxController {
   StreamSubscription<Duration>? _audioPosSub;
   StreamSubscription<Duration?>? _audioDurSub;
   StreamSubscription<PlayerState>? _audioStateSub;
+  Timer? _periodicProgressTimer;
 
   int _lastKnownSeconds = 0;
+  int _lastPersistedSeconds = -1;
+  bool _wasVideoPlaying = false;
+  bool _wasAudioPlaying = false;
   bool _triedDirectFallback = false;
 
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     lesson.value = initialLesson;
     loadLesson();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      unawaited(persistProgress(force: true));
+    }
   }
 
   int get currentPositionSeconds {
@@ -62,6 +84,25 @@ class LessonPlayerController extends GetxController {
       return audioPosition.value.inSeconds;
     }
     return _lastKnownSeconds;
+  }
+
+  int get totalDurationSeconds {
+    if (videoController != null && videoController!.value.isInitialized) {
+      return videoController!.value.duration.inSeconds;
+    }
+    if (audioPlayer != null && audioDuration.value.inSeconds > 0) {
+      return audioDuration.value.inSeconds;
+    }
+    return playbackInfo.value?.durationSeconds ??
+        lesson.value?.durationSeconds ??
+        0;
+  }
+
+  bool get isCurrentlyPlaying {
+    if (videoController != null && videoController!.value.isInitialized) {
+      return videoController!.value.isPlaying;
+    }
+    return isAudioPlaying.value;
   }
 
   Future<void> loadLesson() async {
@@ -78,6 +119,13 @@ class LessonPlayerController extends GetxController {
       final active = lesson.value ?? initialLesson;
       final localProgress = await _repository.getLocalProgress(active.id);
       _lastKnownSeconds = localProgress?.positionSeconds ?? 0;
+      savedPositionSeconds.value = _lastKnownSeconds;
+      isCompleted.value = localProgress?.isCompleted ?? false;
+      if (localProgress != null) {
+        progressSyncLabel.value = localProgress.isDirty
+            ? 'Queued offline'
+            : 'Synced';
+      }
 
       if (active.isArticle) {
         streamMode.value = 'Offline-Ready Article';
@@ -91,22 +139,83 @@ class LessonPlayerController extends GetxController {
           ? _lastKnownSeconds
           : info.resumeAtSeconds;
       _lastKnownSeconds = resumeSec;
+      savedPositionSeconds.value = resumeSec;
 
       if (active.isAudio || info.kind == 'audio') {
         await _initAudioPlayer(info, resumeAtSeconds: resumeSec);
       } else {
         await _initVideoPlayer(info, resumeAtSeconds: resumeSec);
       }
+
+      _startPeriodicProgressTimer();
     } on ApiException catch (e) {
       error.value = e;
-    } catch (e) {
-      error.value = ApiException(
+    } catch (_) {
+      error.value = const ApiException(
         code: 'PLAYBACK_INIT_ERROR',
         message: 'Could not start playback. Check your connection and retry.',
       );
     } finally {
       isLoading.value = false;
     }
+  }
+
+  void _startPeriodicProgressTimer() {
+    _periodicProgressTimer?.cancel();
+    _periodicProgressTimer = Timer.periodic(
+      AppConstants.progressSyncInterval,
+      (_) {
+        if (isCurrentlyPlaying) {
+          unawaited(persistProgress());
+        }
+      },
+    );
+  }
+
+  Future<void> persistProgress({
+    bool? markCompleted,
+    bool force = false,
+  }) async {
+    final active = lesson.value ?? initialLesson;
+    final pos = currentPositionSeconds;
+    final dur = totalDurationSeconds;
+    final reachedEnd = dur > 0 && pos >= (dur * 0.9).floor();
+    final completed = markCompleted ?? (isCompleted.value || reachedEnd);
+
+    if (!force &&
+        pos == _lastPersistedSeconds &&
+        completed == isCompleted.value) {
+      return;
+    }
+
+    _lastPersistedSeconds = pos;
+    isSavingProgress.value = true;
+    try {
+      final result = await _repository.saveProgress(
+        lessonId: active.id,
+        courseId: course.id,
+        positionSeconds: pos,
+        completed: completed,
+      );
+      savedPositionSeconds.value = result.positionSeconds;
+      isCompleted.value = result.completed;
+      progressSyncLabel.value = result.syncedWithServer
+          ? 'Synced'
+          : 'Saved offline (queued)';
+    } finally {
+      isSavingProgress.value = false;
+    }
+  }
+
+  Future<void> markLessonComplete() async {
+    await persistProgress(markCompleted: true, force: true);
+    Get.snackbar(
+      'Lesson Completed',
+      progressSyncLabel.value == 'Synced'
+          ? 'Your progress is saved and synced.'
+          : 'Saved locally — will sync automatically when back online.',
+      snackPosition: SnackPosition.BOTTOM,
+    );
   }
 
   Future<void> _initVideoPlayer(
@@ -124,7 +233,6 @@ class LessonPlayerController extends GetxController {
       await vc.initialize();
     } catch (_) {
       await vc.dispose();
-      // If HLS failed on device/network, seamlessly fallback to direct stream
       if (useHls && !_triedDirectFallback && info.url.trim().isNotEmpty) {
         _triedDirectFallback = true;
         await _initVideoPlayer(
@@ -160,7 +268,18 @@ class LessonPlayerController extends GetxController {
     final vc = videoController;
     if (vc == null) return;
     if (vc.value.isInitialized) {
-      _lastKnownSeconds = vc.value.position.inSeconds;
+      final posSec = vc.value.position.inSeconds;
+      final durSec = vc.value.duration.inSeconds;
+      _lastKnownSeconds = posSec;
+
+      final nowPlaying = vc.value.isPlaying;
+      final finished = durSec > 0 && posSec >= durSec;
+
+      // Save immediately on pause or end of video
+      if ((_wasVideoPlaying && !nowPlaying) || (finished && !isCompleted.value)) {
+        unawaited(persistProgress(markCompleted: finished ? true : null));
+      }
+      _wasVideoPlaying = nowPlaying;
     }
     if (vc.value.hasError && !isRecoveringUrl.value) {
       recoverExpiredStream();
@@ -181,8 +300,7 @@ class LessonPlayerController extends GetxController {
         ? info.url.trim()
         : info.preferredStreamUrl;
     final dur = await player.setUrl(targetUrl);
-    audioDuration.value =
-        dur ?? Duration(seconds: info.durationSeconds);
+    audioDuration.value = dur ?? Duration(seconds: info.durationSeconds);
 
     if (resumeAtSeconds > 0) {
       await player.seek(Duration(seconds: resumeAtSeconds));
@@ -196,14 +314,20 @@ class LessonPlayerController extends GetxController {
       if (d != null) audioDuration.value = d;
     });
     _audioStateSub = player.playerStateStream.listen((state) {
-      isAudioPlaying.value = state.playing;
+      final nowPlaying = state.playing;
+      final completed = state.processingState == ProcessingState.completed;
+      isAudioPlaying.value = nowPlaying;
+
+      if ((_wasAudioPlaying && !nowPlaying) ||
+          (completed && !isCompleted.value)) {
+        unawaited(persistProgress(markCompleted: completed ? true : null));
+      }
+      _wasAudioPlaying = nowPlaying;
     });
 
     isAudioReady.value = true;
   }
 
-  /// Transparently refreshes signed playback URLs on `401 MEDIA_URL_EXPIRED`
-  /// or stream expiry without losing the student's current playback timestamp.
   Future<void> recoverExpiredStream() async {
     if (isRecoveringUrl.value) return;
     isRecoveringUrl.value = true;
@@ -282,6 +406,11 @@ class LessonPlayerController extends GetxController {
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _periodicProgressTimer?.cancel();
+    if (_lastKnownSeconds > 0 || isCompleted.value) {
+      unawaited(persistProgress(force: true));
+    }
     _disposeVideoOnly();
     _disposeAudioOnly();
     super.onClose();

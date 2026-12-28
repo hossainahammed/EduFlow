@@ -110,6 +110,7 @@ class InitialBinding extends Bindings {
         apiClient: apiClient,
         learningDao: learningDao,
         connectivity: connectivity,
+        syncService: syncService,
       ),
       permanent: true,
     );
