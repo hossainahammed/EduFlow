@@ -1,9 +1,9 @@
-import 'package:edu_flow/app/theme/app_colors.dart';
 import 'package:edu_flow/core/network/connectivity_service.dart';
 import 'package:edu_flow/core/sync/sync_service.dart';
 import 'package:edu_flow/core/widgets/offline_banner.dart';
 import 'package:edu_flow/core/widgets/sync_status_pill.dart';
 import 'package:edu_flow/features/courses/presentation/views/explore_tab_view.dart';
+import 'package:edu_flow/features/downloads/presentation/views/downloads_tab_view.dart';
 import 'package:edu_flow/features/home/presentation/views/home_tab_view.dart';
 import 'package:edu_flow/features/profile/presentation/views/profile_tab_view.dart';
 import 'package:flutter/material.dart';
@@ -36,11 +36,7 @@ class _MainShellViewState extends State<MainShellView> {
         onOpenDownloads: () => setState(() => _selectedIndex = 2),
       ),
       const ExploreTabView(),
-      const _PlaceholderTab(
-        icon: Icons.download_for_offline_outlined,
-        title: 'Offline Downloads',
-        subtitle: 'Resumable offline media downloads will appear here next.',
-      ),
+      const DownloadsTabView(),
       const ProfileTabView(),
     ];
 
@@ -64,7 +60,10 @@ class _MainShellViewState extends State<MainShellView> {
       body: Column(
         children: [
           Obx(
-            () => OfflineBanner(pendingCount: _syncService.pendingCount.value),
+            () => OfflineBanner(
+              pendingCount: _syncService.pendingCount.value,
+              onTapPending: () => setState(() => _selectedIndex = 2),
+            ),
           ),
           Expanded(child: IndexedStack(index: _selectedIndex, children: tabs)),
         ],
@@ -94,48 +93,6 @@ class _MainShellViewState extends State<MainShellView> {
             label: 'Profile',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  const _PlaceholderTab({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: AppColors.primary),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
       ),
     );
   }

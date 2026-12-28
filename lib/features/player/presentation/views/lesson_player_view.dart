@@ -3,6 +3,7 @@ import 'package:edu_flow/app/theme/app_colors.dart';
 import 'package:edu_flow/core/widgets/error_state_view.dart';
 import 'package:edu_flow/core/widgets/offline_banner.dart';
 import 'package:edu_flow/features/courses/data/models/course_model.dart';
+import 'package:edu_flow/features/downloads/presentation/controllers/download_controller.dart';
 import 'package:edu_flow/features/player/data/repositories/player_repository.dart';
 import 'package:edu_flow/features/player/presentation/controllers/lesson_player_controller.dart';
 import 'package:flutter/material.dart';
@@ -187,6 +188,10 @@ class _LessonPlayerViewState extends State<LessonPlayerView> {
                         ),
                         const SizedBox(height: 16),
                         _buildProgressCard(activeLesson),
+                        if (!activeLesson.isArticle) ...[
+                          const SizedBox(height: 12),
+                          _buildOfflineDownloadCard(activeLesson),
+                        ],
                         if (activeLesson.isArticle) ...[
                           const SizedBox(height: 18),
                           const Divider(),
@@ -389,6 +394,97 @@ class _LessonPlayerViewState extends State<LessonPlayerView> {
         ),
       ),
     );
+  }
+
+  Widget _buildOfflineDownloadCard(LessonModel activeLesson) {
+    final downloads = Get.find<DownloadController>();
+
+    return Obx(() {
+      final item = downloads.getDownload(activeLesson.id);
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: (item?.isCompleted ?? false)
+                      ? AppColors.successSoft
+                      : AppColors.secondarySoft,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  (item?.isCompleted ?? false)
+                      ? Icons.offline_pin_rounded
+                      : Icons.download_for_offline_outlined,
+                  size: 20,
+                  color: (item?.isCompleted ?? false)
+                      ? AppColors.success
+                      : AppColors.secondary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item == null
+                          ? 'Save for Offline Study'
+                          : (item.isCompleted
+                                ? 'Available Offline'
+                                : (item.isDownloading
+                                      ? 'Downloading (${item.progressPercent}%)'
+                                      : 'Paused (${item.progressPercent}%)')),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item == null
+                          ? 'Resumable download (HTTP Range 206)'
+                          : item.formattedProgress,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (item == null || item.isPaused || item.isFailed)
+                FilledButton.tonal(
+                  onPressed: () => downloads.startOrResumeDownload(
+                    lesson: activeLesson,
+                    course: _course,
+                  ),
+                  child: Text(
+                    item != null && item.downloadedBytes > 0
+                        ? 'Resume'
+                        : 'Download',
+                  ),
+                )
+              else if (item.isDownloading)
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(84, 38),
+                  ),
+                  onPressed: () => downloads.pauseDownload(activeLesson.id),
+                  child: const Text('Pause'),
+                )
+              else
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.success,
+                ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   Widget _buildProgressCard(LessonModel activeLesson) {

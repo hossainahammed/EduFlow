@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:chewie/chewie.dart';
 import 'package:edu_flow/core/constants/app_constants.dart';
 import 'package:edu_flow/core/errors/api_exception.dart';
 import 'package:edu_flow/features/courses/data/models/course_model.dart';
+import 'package:edu_flow/features/downloads/presentation/controllers/download_controller.dart';
 import 'package:edu_flow/features/player/data/models/playback_model.dart';
 import 'package:edu_flow/features/player/data/repositories/player_repository.dart';
 import 'package:flutter/widgets.dart';
@@ -132,6 +134,27 @@ class LessonPlayerController extends GetxController with WidgetsBindingObserver 
         return;
       }
 
+      // 100% Offline Playback: check local completed download first!
+      if (Get.isRegistered<DownloadController>()) {
+        final localFile = await Get.find<DownloadController>()
+            .getCompletedLocalFile(active.id);
+        if (localFile != null) {
+          if (active.isAudio) {
+            await _initLocalAudioPlayer(
+              localFile,
+              resumeAtSeconds: _lastKnownSeconds,
+            );
+          } else {
+            await _initLocalVideoPlayer(
+              localFile,
+              resumeAtSeconds: _lastKnownSeconds,
+            );
+          }
+          _startPeriodicProgressTimer();
+          return;
+        }
+      }
+
       final info = await _repository.fetchPlaybackInfo(active.id);
       playbackInfo.value = info;
 
@@ -216,6 +239,70 @@ class LessonPlayerController extends GetxController with WidgetsBindingObserver 
           : 'Saved locally — will sync automatically when back online.',
       snackPosition: SnackPosition.BOTTOM,
     );
+  }
+
+  Future<void> _initLocalVideoPlayer(
+    File file, {
+    required int resumeAtSeconds,
+  }) async {
+    await _disposeVideoOnly();
+    streamMode.value = 'Offline Downloaded Video';
+    final vc = VideoPlayerController.file(file);
+    await vc.initialize();
+
+    if (resumeAtSeconds > 0 && resumeAtSeconds < vc.value.duration.inSeconds) {
+      await vc.seekTo(Duration(seconds: resumeAtSeconds));
+    }
+
+    vc.addListener(_onVideoTick);
+    videoController = vc;
+    chewieController = ChewieController(
+      videoPlayerController: vc,
+      autoPlay: true,
+      looping: false,
+      allowFullScreen: true,
+      allowMuting: true,
+      allowPlaybackSpeedChanging: true,
+      playbackSpeeds: const [0.75, 1.0, 1.25, 1.5, 2.0],
+      aspectRatio: vc.value.aspectRatio > 0 ? vc.value.aspectRatio : 16 / 9,
+    );
+    isVideoReady.value = true;
+  }
+
+  Future<void> _initLocalAudioPlayer(
+    File file, {
+    required int resumeAtSeconds,
+  }) async {
+    await _disposeAudioOnly();
+    streamMode.value = 'Offline Downloaded Audio';
+
+    final player = AudioPlayer();
+    audioPlayer = player;
+    final dur = await player.setFilePath(file.path);
+    audioDuration.value = dur ?? Duration.zero;
+    if (resumeAtSeconds > 0) {
+      await player.seek(Duration(seconds: resumeAtSeconds));
+    }
+
+    _audioPosSub = player.positionStream.listen((pos) {
+      audioPosition.value = pos;
+      _lastKnownSeconds = pos.inSeconds;
+    });
+    _audioDurSub = player.durationStream.listen((d) {
+      if (d != null) audioDuration.value = d;
+    });
+    _audioStateSub = player.playerStateStream.listen((state) {
+      final nowPlaying = state.playing;
+      final completed = state.processingState == ProcessingState.completed;
+      isAudioPlaying.value = nowPlaying;
+
+      if ((_wasAudioPlaying && !nowPlaying) ||
+          (completed && !isCompleted.value)) {
+        unawaited(persistProgress(markCompleted: completed ? true : null));
+      }
+      _wasAudioPlaying = nowPlaying;
+    });
+    isAudioReady.value = true;
   }
 
   Future<void> _initVideoPlayer(
