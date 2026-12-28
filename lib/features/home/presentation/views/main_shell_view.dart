@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:edu_flow/app/theme/app_colors.dart';
 import 'package:edu_flow/core/widgets/offline_banner.dart';
+import 'package:edu_flow/features/profile/presentation/views/profile_tab_view.dart';
 
 class MainShellView extends StatefulWidget {
   const MainShellView({super.key});
@@ -16,26 +17,22 @@ class _MainShellViewState extends State<MainShellView> {
   @override
   Widget build(BuildContext context) {
     final tabs = [
-      _PlaceholderTab(
+      const _PlaceholderTab(
         icon: Icons.play_circle_outline_rounded,
         title: 'My Learning',
         subtitle: 'Continue Learning & enrolled courses will load here.',
       ),
-      _PlaceholderTab(
+      const _PlaceholderTab(
         icon: Icons.explore_outlined,
         title: 'Explore Courses',
         subtitle: 'Browse, search, and filter all published courses.',
       ),
-      _PlaceholderTab(
+      const _PlaceholderTab(
         icon: Icons.download_for_offline_outlined,
         title: 'Offline Downloads',
         subtitle: 'Manage resumable offline lessons and sync queue.',
       ),
-      _PlaceholderTab(
-        icon: Icons.person_outline_rounded,
-        title: 'Profile & Devices',
-        subtitle: 'Manage account, active sessions, and order history.',
-      ),
+      const ProfileTabView(),
     ];
 
     return Scaffold(

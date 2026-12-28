@@ -4,6 +4,8 @@ import 'package:edu_flow/core/storage/app_database.dart';
 import 'package:edu_flow/core/storage/secure_token_storage.dart';
 import 'package:edu_flow/features/auth/data/repositories/auth_repository.dart';
 import 'package:edu_flow/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:edu_flow/features/profile/data/repositories/profile_repository.dart';
+import 'package:edu_flow/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:get/get.dart';
 
 class InitialBinding extends Bindings {
@@ -34,8 +36,21 @@ class InitialBinding extends Bindings {
       permanent: true,
     );
 
-    Get.put<AuthController>(
+    final authController = Get.put<AuthController>(
       AuthController(authRepository: authRepo, appDatabase: database),
+      permanent: true,
+    );
+
+    final profileRepo = Get.put<ProfileRepository>(
+      ProfileRepository(apiClient: apiClient, tokenStore: tokenStore),
+      permanent: true,
+    );
+
+    Get.put<ProfileController>(
+      ProfileController(
+        profileRepository: profileRepo,
+        authController: authController,
+      ),
       permanent: true,
     );
   }

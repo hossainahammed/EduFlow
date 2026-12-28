@@ -6,6 +6,7 @@ import 'package:edu_flow/features/auth/presentation/views/login_view.dart';
 import 'package:edu_flow/features/auth/presentation/views/register_view.dart';
 import 'package:edu_flow/features/auth/presentation/views/splash_view.dart';
 import 'package:edu_flow/features/home/presentation/views/main_shell_view.dart';
+import 'package:edu_flow/features/profile/presentation/views/sessions_view.dart';
 
 class AppPages {
   AppPages._();
@@ -30,6 +31,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.mainShell,
       page: () => const MainShellView(),
+    ),
+    GetPage(
+      name: AppRoutes.sessions,
+      page: () => const SessionsView(),
     ),
   ];
 }
