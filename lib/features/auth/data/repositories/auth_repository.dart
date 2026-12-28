@@ -106,4 +106,28 @@ class AuthRepository {
   }
 
   Future<void> clearLocalSession() => _tokenStore.clearAll();
+
+  Future<void> forgotPassword({required String email}) async {
+    await _apiClient.post(
+      ApiEndpoints.forgotPassword,
+      requiresAuth: false,
+      body: {'email': email.trim()},
+    );
+  }
+
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _apiClient.post(
+      ApiEndpoints.resetPassword,
+      requiresAuth: false,
+      body: {
+        'email': email.trim(),
+        'code': code.trim(),
+        'newPassword': newPassword,
+      },
+    );
+  }
 }

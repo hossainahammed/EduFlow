@@ -72,6 +72,42 @@ class AuthController extends GetxController {
     }
   }
 
+  Future<bool> requestPasswordReset(String email) async {
+    isSubmitting.value = true;
+    lastError.value = null;
+    try {
+      await _authRepository.forgotPassword(email: email);
+      return true;
+    } on ApiException catch (e) {
+      lastError.value = e;
+      return false;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  Future<bool> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    isSubmitting.value = true;
+    lastError.value = null;
+    try {
+      await _authRepository.resetPassword(
+        email: email,
+        code: code,
+        newPassword: newPassword,
+      );
+      return true;
+    } on ApiException catch (e) {
+      lastError.value = e;
+      return false;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
   Future<void> signOutLocally() async {
     await _authRepository.clearLocalSession();
     await _appDatabase.clearUserData();
