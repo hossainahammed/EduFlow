@@ -516,8 +516,11 @@ class _ContinueLearningHero extends StatelessWidget {
                         ),
                       ),
                       onPressed: () => Get.toNamed(
-                        AppRoutes.courseDetail,
-                        arguments: item.course.id,
+                        AppRoutes.lessonPlayer,
+                        arguments: {
+                          'lesson': item.lesson,
+                          'course': item.course,
+                        },
                       ),
                       icon: const Icon(Icons.play_arrow_rounded, size: 20),
                       label: const Text(

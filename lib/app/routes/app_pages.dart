@@ -7,6 +7,7 @@ import 'package:edu_flow/features/auth/presentation/views/register_view.dart';
 import 'package:edu_flow/features/auth/presentation/views/splash_view.dart';
 import 'package:edu_flow/features/courses/presentation/views/course_detail_view.dart';
 import 'package:edu_flow/features/home/presentation/views/main_shell_view.dart';
+import 'package:edu_flow/features/player/presentation/views/lesson_player_view.dart';
 import 'package:edu_flow/features/profile/presentation/views/sessions_view.dart';
 
 class AppPages {
@@ -36,6 +37,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.courseDetail,
       page: () => const CourseDetailView(),
+    ),
+    GetPage(
+      name: AppRoutes.lessonPlayer,
+      page: () => const LessonPlayerView(),
     ),
     GetPage(
       name: AppRoutes.sessions,
