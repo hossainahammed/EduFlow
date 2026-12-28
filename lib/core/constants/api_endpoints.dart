@@ -2,7 +2,6 @@ class ApiEndpoints {
   ApiEndpoints._();
 
   static const String baseUrl = 'https://jobs-task-api.bornocode.com/api/v1';
-  static const String wsUrl = 'wss://jobs-task-api.bornocode.com/ws';
 
   // Auth
   static const String register = '/auth/register';

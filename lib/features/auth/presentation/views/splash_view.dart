@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
 import 'package:edu_flow/app/routes/app_routes.dart';
 import 'package:edu_flow/app/theme/app_colors.dart';
-import 'package:edu_flow/core/storage/secure_token_storage.dart';
+import 'package:edu_flow/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -16,15 +15,15 @@ class _SplashViewState extends State<SplashView> {
   @override
   void initState() {
     super.initState();
-    _checkSession();
+    _bootstrap();
   }
 
-  Future<void> _checkSession() async {
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    final tokenStore = Get.find<TokenStore>();
-    final session = await tokenStore.readSession();
+  Future<void> _bootstrap() async {
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    final auth = Get.find<AuthController>();
+    final authenticated = await auth.bootstrapSession();
     if (!mounted) return;
-    if (session != null) {
+    if (authenticated) {
       Get.offAllNamed(AppRoutes.mainShell);
     } else {
       Get.offAllNamed(AppRoutes.login);

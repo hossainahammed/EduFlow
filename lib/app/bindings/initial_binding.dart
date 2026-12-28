@@ -1,15 +1,20 @@
-import 'package:get/get.dart';
-
 import 'package:edu_flow/app/routes/app_routes.dart';
 import 'package:edu_flow/core/network/api_client.dart';
+import 'package:edu_flow/core/storage/app_database.dart';
 import 'package:edu_flow/core/storage/secure_token_storage.dart';
+import 'package:edu_flow/features/auth/data/repositories/auth_repository.dart';
+import 'package:edu_flow/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:get/get.dart';
 
 class InitialBinding extends Bindings {
   @override
   void dependencies() {
-    Get.put<ApiClient>(
+    final tokenStore = Get.find<TokenStore>();
+    final database = Get.find<AppDatabase>();
+
+    final apiClient = Get.put<ApiClient>(
       ApiClient(
-        tokenStore: Get.find<TokenStore>(),
+        tokenStore: tokenStore,
         onSessionExpired: () {
           if (Get.currentRoute != AppRoutes.login) {
             Get.offAllNamed(AppRoutes.login);
@@ -21,6 +26,16 @@ class InitialBinding extends Bindings {
           }
         },
       ),
+      permanent: true,
+    );
+
+    final authRepo = Get.put<AuthRepository>(
+      AuthRepository(apiClient: apiClient, tokenStore: tokenStore),
+      permanent: true,
+    );
+
+    Get.put<AuthController>(
+      AuthController(authRepository: authRepo, appDatabase: database),
       permanent: true,
     );
   }

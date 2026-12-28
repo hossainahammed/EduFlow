@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:edu_flow/core/constants/api_endpoints.dart';
 import 'package:edu_flow/core/constants/app_constants.dart';
 import 'package:edu_flow/core/errors/error_mapper.dart';
+import 'package:edu_flow/core/network/api_logger.dart';
 import 'package:edu_flow/core/storage/secure_token_storage.dart';
 
 class ApiResponse {
@@ -162,13 +163,24 @@ class ApiClient {
         'Authorization': 'Bearer ${session.accessToken}',
     };
 
+    final encodedBody = body != null ? jsonEncode(body) : null;
+    final sw = Stopwatch()..start();
+    ApiLogger.logRequest(method: method, uri: uri, body: encodedBody);
+
     try {
       final response = await _executeRaw(
         method: method,
         uri: uri,
         headers: headers,
-        body: body != null ? jsonEncode(body) : null,
+        body: encodedBody,
       ).timeout(AppConstants.requestTimeout);
+      sw.stop();
+      ApiLogger.logResponse(
+        method: method,
+        uri: uri,
+        response: response,
+        elapsedMs: sw.elapsedMilliseconds,
+      );
 
       // Handle 401 with single-flight single-use refresh token rotation
       if (response.statusCode == 401 &&
@@ -231,6 +243,13 @@ class ApiClient {
 
       return _parseSuccessOrThrow(response);
     } catch (error) {
+      sw.stop();
+      ApiLogger.logError(
+        method: method,
+        uri: uri,
+        error: error,
+        elapsedMs: sw.elapsedMilliseconds,
+      );
       final mapped = ErrorMapper.fromException(error);
       if (mapped.isNetworkError &&
           retryOnFailure &&
@@ -270,6 +289,8 @@ class ApiClient {
       }
 
       final uri = buildUri(ApiEndpoints.refresh);
+      ApiLogger.logInfo('Refreshing single-use session tokens...');
+      final sw = Stopwatch()..start();
       final response = await _httpClient
           .post(
             uri,
@@ -280,6 +301,13 @@ class ApiClient {
             body: jsonEncode({'refreshToken': current.refreshToken}),
           )
           .timeout(AppConstants.requestTimeout);
+      sw.stop();
+      ApiLogger.logResponse(
+        method: 'POST',
+        uri: uri,
+        response: response,
+        elapsedMs: sw.elapsedMilliseconds,
+      );
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
