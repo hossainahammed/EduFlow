@@ -1,0 +1,35 @@
+import 'package:get/get.dart';
+
+import 'package:edu_flow/app/routes/app_routes.dart';
+import 'package:edu_flow/features/auth/presentation/views/forgot_password_view.dart';
+import 'package:edu_flow/features/auth/presentation/views/login_view.dart';
+import 'package:edu_flow/features/auth/presentation/views/register_view.dart';
+import 'package:edu_flow/features/auth/presentation/views/splash_view.dart';
+import 'package:edu_flow/features/home/presentation/views/main_shell_view.dart';
+
+class AppPages {
+  AppPages._();
+
+  static final List<GetPage<dynamic>> pages = [
+    GetPage(
+      name: AppRoutes.splash,
+      page: () => const SplashView(),
+    ),
+    GetPage(
+      name: AppRoutes.login,
+      page: () => const LoginView(),
+    ),
+    GetPage(
+      name: AppRoutes.register,
+      page: () => const RegisterView(),
+    ),
+    GetPage(
+      name: AppRoutes.forgotPassword,
+      page: () => const ForgotPasswordView(),
+    ),
+    GetPage(
+      name: AppRoutes.mainShell,
+      page: () => const MainShellView(),
+    ),
+  ];
+}

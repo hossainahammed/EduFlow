@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-import 'api_exception.dart';
+import 'package:edu_flow/core/errors/api_exception.dart';
 
 class ErrorMapper {
   ErrorMapper._();

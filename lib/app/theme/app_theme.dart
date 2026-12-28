@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
+import 'package:edu_flow/app/theme/app_colors.dart';
 
 class AppTheme {
   AppTheme._();
