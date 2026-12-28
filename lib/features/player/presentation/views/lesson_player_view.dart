@@ -172,10 +172,10 @@ class _LessonPlayerViewState extends State<LessonPlayerView> {
                         const SizedBox(height: 10),
                         Text(
                           activeLesson.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 21,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textPrimaryOf(context),
                           ),
                         ),
                         const SizedBox(height: 4),

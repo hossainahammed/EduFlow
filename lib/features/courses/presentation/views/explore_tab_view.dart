@@ -42,7 +42,7 @@ class _ExploreTabViewState extends State<ExploreTabView> {
     return Column(
       children: [
         Container(
-          color: AppColors.surface,
+          color: AppColors.surfaceOf(context),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
           child: Column(
             children: [
@@ -85,21 +85,14 @@ class _ExploreTabViewState extends State<ExploreTabView> {
                   },
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
                     child: Obx(
-                      () => DropdownButtonFormField<String>(
-                        initialValue: _controller.selectedLevel.value,
-                        decoration: const InputDecoration(
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          labelText: 'Level',
-                        ),
+                      () => _CompactFilterDropdown(
+                        icon: Icons.tune_rounded,
+                        value: _controller.selectedLevel.value,
                         items: CoursesController.levels
                             .map(
                               (l) => DropdownMenuItem(
@@ -108,6 +101,7 @@ class _ExploreTabViewState extends State<ExploreTabView> {
                                   l == 'all'
                                       ? 'All Levels'
                                       : l[0].toUpperCase() + l.substring(1),
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 13),
                                 ),
                               ),
@@ -122,32 +116,41 @@ class _ExploreTabViewState extends State<ExploreTabView> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Obx(
-                      () => DropdownButtonFormField<String>(
-                        initialValue: _controller.selectedSort.value,
-                        decoration: const InputDecoration(
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          labelText: 'Sort',
-                        ),
+                      () => _CompactFilterDropdown(
+                        icon: Icons.swap_vert_rounded,
+                        value: _controller.selectedSort.value,
                         items: const [
                           DropdownMenuItem(
                             value: 'newest',
-                            child: Text('Newest', style: TextStyle(fontSize: 13)),
+                            child: Text(
+                              'Newest',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 13),
+                            ),
                           ),
                           DropdownMenuItem(
                             value: 'popular',
-                            child: Text('Popular', style: TextStyle(fontSize: 13)),
+                            child: Text(
+                              'Popular',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 13),
+                            ),
                           ),
                           DropdownMenuItem(
                             value: 'rating',
-                            child: Text('Top Rated', style: TextStyle(fontSize: 13)),
+                            child: Text(
+                              'Top Rated',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 13),
+                            ),
                           ),
                           DropdownMenuItem(
                             value: 'title',
-                            child: Text('A–Z Title', style: TextStyle(fontSize: 13)),
+                            child: Text(
+                              'A–Z Title',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 13),
+                            ),
                           ),
                         ],
                         onChanged: (v) {
@@ -234,6 +237,61 @@ class _ExploreTabViewState extends State<ExploreTabView> {
           }),
         ),
       ],
+    );
+  }
+}
+
+class _CompactFilterDropdown extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final List<DropdownMenuItem<String>> items;
+  final ValueChanged<String?> onChanged;
+
+  const _CompactFilterDropdown({
+    required this.icon,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariantOf(context),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.borderOf(context)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: AppColors.textMutedOf(context)),
+          const SizedBox(width: 6),
+          Expanded(
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: value,
+                isExpanded: true,
+                isDense: true,
+                icon: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: AppColors.textMutedOf(context),
+                ),
+                dropdownColor: AppColors.surfaceOf(context),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimaryOf(context),
+                ),
+                items: items,
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

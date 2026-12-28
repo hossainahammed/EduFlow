@@ -139,10 +139,10 @@ class _DownloadsTabViewState extends State<DownloadsTabView> {
               children: [
                 Text(
                   'Downloaded Lessons (${items.length})',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textPrimaryOf(context),
                   ),
                 ),
               ],

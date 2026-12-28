@@ -48,7 +48,6 @@ class HomeTabView extends StatelessWidget {
         final firstName = (user?.name.trim().isNotEmpty ?? false)
             ? user!.name.trim().split(' ').first
             : 'Student';
-        final initials = firstName.isNotEmpty ? firstName[0].toUpperCase() : 'S';
         final continueItem = home.continueItem.value;
         final enrolled = home.enrolledCourses;
         final recommended = home.recommendedCourses;
@@ -60,7 +59,6 @@ class HomeTabView extends StatelessWidget {
             _GreetingHeader(
               greeting: _timeGreeting(),
               firstName: firstName,
-              initials: initials,
               lastSyncedAt: sync.lastSyncedAt.value,
               isOnline: connectivity.isOnline.value,
             ),
@@ -210,14 +208,12 @@ class HomeTabView extends StatelessWidget {
 class _GreetingHeader extends StatelessWidget {
   final String greeting;
   final String firstName;
-  final String initials;
   final DateTime? lastSyncedAt;
   final bool isOnline;
 
   const _GreetingHeader({
     required this.greeting,
     required this.firstName,
-    required this.initials,
     required this.lastSyncedAt,
     required this.isOnline,
   });
@@ -228,68 +224,40 @@ class _GreetingHeader extends StatelessWidget {
         ? 'Updated ${DateFormat('h:mm a').format(lastSyncedAt!.toLocal())}'
         : (isOnline ? 'Ready to learn' : 'Offline library ready');
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.primary, AppColors.primaryLight],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(15),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            initials,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-            ),
+        Text(
+          '$greeting, $firstName',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimaryOf(context),
+            letterSpacing: -0.3,
           ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$greeting, $firstName',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                  letterSpacing: -0.3,
-                ),
+        const SizedBox(height: 3),
+        Row(
+          children: [
+            Icon(
+              isOnline
+                  ? Icons.verified_outlined
+                  : Icons.offline_pin_outlined,
+              size: 14,
+              color: isOnline ? AppColors.secondary : AppColors.warning,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              syncedLabel,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: AppColors.textSecondaryOf(context),
+                fontWeight: FontWeight.w500,
               ),
-              const SizedBox(height: 2),
-              Row(
-                children: [
-                  Icon(
-                    isOnline
-                        ? Icons.verified_outlined
-                        : Icons.offline_pin_outlined,
-                    size: 13.5,
-                    color: isOnline ? AppColors.secondary : AppColors.warning,
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    syncedLabel,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );
@@ -316,9 +284,9 @@ class _StatMiniCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.surfaceOf(context),
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: AppColors.borderOf(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,19 +302,19 @@ class _StatMiniCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: AppColors.textPrimaryOf(context),
               letterSpacing: -0.3,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
-              color: AppColors.textSecondary,
+              color: AppColors.textSecondaryOf(context),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -665,7 +633,7 @@ class _QuickActionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      color: AppColors.surfaceOf(context),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -674,7 +642,7 @@ class _QuickActionChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: AppColors.borderOf(context)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -686,10 +654,10 @@ class _QuickActionChip extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textPrimaryOf(context),
                   ),
                 ),
               ),
@@ -720,10 +688,10 @@ class _SectionHeader extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 17.5,
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: AppColors.textPrimaryOf(context),
             letterSpacing: -0.2,
           ),
         ),
@@ -837,10 +805,10 @@ class _EnrolledCourseRowCard extends StatelessWidget {
                       course.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textPrimaryOf(context),
                         height: 1.25,
                       ),
                     ),
@@ -949,10 +917,10 @@ class _RecommendedCourseCard extends StatelessWidget {
                         course.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimaryOf(context),
                           height: 1.25,
                         ),
                       ),
@@ -1012,22 +980,22 @@ class _EmptyEnrolledCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.surfaceOf(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: AppColors.borderOf(context)),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.primarySoft,
+              color: AppColors.primarySoftOf(context),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.school_outlined,
               size: 26,
-              color: AppColors.primary,
+              color: AppColors.primaryOf(context),
             ),
           ),
           const SizedBox(width: 14),
@@ -1035,31 +1003,31 @@ class _EmptyEnrolledCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'No enrolled courses yet',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textPrimaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 3),
-                const Text(
+                Text(
                   'Pick a free or paid course below to start tracking progress offline.',
                   style: TextStyle(
                     fontSize: 12.5,
-                    color: AppColors.textSecondary,
+                    color: AppColors.textSecondaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 8),
                 InkWell(
                   onTap: onExplore,
-                  child: const Text(
+                  child: Text(
                     'Open Course Catalog →',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: AppColors.primaryOf(context),
                     ),
                   ),
                 ),

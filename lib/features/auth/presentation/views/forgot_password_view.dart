@@ -88,10 +88,10 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                         _codeSent
                             ? 'Enter the 6-digit code'
                             : 'Forgot your password?',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 8),

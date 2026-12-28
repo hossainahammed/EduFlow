@@ -111,7 +111,7 @@ class _QuizRunnerViewState extends State<QuizRunnerView> {
                 children: [
                   Container(
                     width: double.infinity,
-                    color: AppColors.surface,
+                    color: AppColors.surfaceOf(context),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 10,
@@ -172,10 +172,10 @@ class _QuizRunnerViewState extends State<QuizRunnerView> {
                                 const SizedBox(height: 6),
                                 Text(
                                   q.text,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.textPrimaryOf(context),
                                   ),
                                 ),
                                 const SizedBox(height: 12),
@@ -194,13 +194,15 @@ class _QuizRunnerViewState extends State<QuizRunnerView> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: isChosen
-                                              ? AppColors.primarySoft
-                                              : AppColors.surfaceVariant,
+                                              ? AppColors.primarySoftOf(context)
+                                              : AppColors.surfaceVariantOf(
+                                                  context,
+                                                ),
                                           borderRadius:
                                               BorderRadius.circular(12),
                                           border: Border.all(
                                             color: isChosen
-                                                ? AppColors.primary
+                                                ? AppColors.primaryOf(context)
                                                 : Colors.transparent,
                                             width: 1.5,
                                           ),
@@ -233,7 +235,10 @@ class _QuizRunnerViewState extends State<QuizRunnerView> {
                                                   fontWeight: isChosen
                                                       ? FontWeight.w700
                                                       : FontWeight.w500,
-                                                  color: AppColors.textPrimary,
+                                                  color:
+                                                      AppColors.textPrimaryOf(
+                                                        context,
+                                                      ),
                                                 ),
                                               ),
                                             ),

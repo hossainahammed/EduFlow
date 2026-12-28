@@ -121,10 +121,10 @@ class _CourseDetailViewState extends State<CourseDetailView> {
                             const SizedBox(height: 10),
                             Text(
                               course.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 21,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: AppColors.textPrimaryOf(context),
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -217,10 +217,10 @@ class _CourseDetailViewState extends State<CourseDetailView> {
                     const SizedBox(height: 18),
                     Text(
                       'Lessons (${_controller.lessons.length})',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -384,7 +384,9 @@ class _LessonTile extends StatelessWidget {
           '${lesson.position}. ${lesson.title}',
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            color: unlocked ? AppColors.textPrimary : AppColors.textMuted,
+            color: unlocked
+                ? AppColors.textPrimaryOf(context)
+                : AppColors.textMutedOf(context),
           ),
         ),
         subtitle: Row(
