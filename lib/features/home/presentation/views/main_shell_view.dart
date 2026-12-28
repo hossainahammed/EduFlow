@@ -1,8 +1,13 @@
-import 'package:flutter/material.dart';
-
 import 'package:edu_flow/app/theme/app_colors.dart';
+import 'package:edu_flow/core/network/connectivity_service.dart';
+import 'package:edu_flow/core/sync/sync_service.dart';
 import 'package:edu_flow/core/widgets/offline_banner.dart';
+import 'package:edu_flow/core/widgets/sync_status_pill.dart';
+import 'package:edu_flow/features/courses/presentation/views/explore_tab_view.dart';
+import 'package:edu_flow/features/home/presentation/views/home_tab_view.dart';
 import 'package:edu_flow/features/profile/presentation/views/profile_tab_view.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class MainShellView extends StatefulWidget {
   const MainShellView({super.key});
@@ -13,33 +18,54 @@ class MainShellView extends StatefulWidget {
 
 class _MainShellViewState extends State<MainShellView> {
   int _selectedIndex = 0;
+  final _syncService = Get.find<SyncService>();
+  final _connectivity = Get.find<ConnectivityService>();
+
+  @override
+  void initState() {
+    super.initState();
+    _syncService.syncAll();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final titles = ['EduFlow', 'Explore Courses', 'Offline Library', 'Profile'];
     final tabs = [
-      const _PlaceholderTab(
-        icon: Icons.play_circle_outline_rounded,
-        title: 'My Learning',
-        subtitle: 'Continue Learning & enrolled courses will load here.',
+      HomeTabView(
+        onOpenExplore: () => setState(() => _selectedIndex = 1),
+        onOpenDownloads: () => setState(() => _selectedIndex = 2),
       ),
-      const _PlaceholderTab(
-        icon: Icons.explore_outlined,
-        title: 'Explore Courses',
-        subtitle: 'Browse, search, and filter all published courses.',
-      ),
+      const ExploreTabView(),
       const _PlaceholderTab(
         icon: Icons.download_for_offline_outlined,
         title: 'Offline Downloads',
-        subtitle: 'Manage resumable offline lessons and sync queue.',
+        subtitle: 'Resumable offline media downloads will appear here next.',
       ),
       const ProfileTabView(),
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('EduFlow')),
+      appBar: AppBar(
+        title: Text(titles[_selectedIndex]),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Obx(
+              () => SyncStatusPill(
+                isOnline: _connectivity.isOnline.value,
+                isSyncing: _syncService.isSyncing.value,
+                pendingCount: _syncService.pendingCount.value,
+                onTap: () => _syncService.syncAll(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
-          const OfflineBanner(),
+          Obx(
+            () => OfflineBanner(pendingCount: _syncService.pendingCount.value),
+          ),
           Expanded(child: IndexedStack(index: _selectedIndex, children: tabs)),
         ],
       ),
