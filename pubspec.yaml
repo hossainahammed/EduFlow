@@ -1,5 +1,5 @@
 name: edu_flow
-description: "A new Flutter project."
+description: "A new Educational Flutter project."
 
 publish_to: 'none' 
 
@@ -41,7 +41,7 @@ dev_dependencies:
   mocktail: ^1.0.4
 
 dependency_overrides:
-  # Avoid Dart native-assets hooks on Windows when Flutter SDK path contains spaces.
+
   path_provider_foundation: 2.4.1
   sqlite3: 2.7.5
 
